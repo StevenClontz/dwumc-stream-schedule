@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { formatDateTime, todayIso } from '#lib/format.ts';
+	import { MAX_OCCURRENCES, weeklyOccurrences } from '#lib/recurrence.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -10,6 +11,13 @@
 	const upcoming = $derived(data.events.filter((e) => e.startsAt >= today));
 	const past = $derived(data.events.filter((e) => e.startsAt < today).reverse());
 	const shown = $derived(showPast ? past : upcoming);
+
+	let startsAt = $state('');
+	let repeatWeekly = $state(false);
+	let repeatUntil = $state('');
+	const occurrences = $derived(
+		repeatWeekly && startsAt && repeatUntil ? weeklyOccurrences(startsAt, repeatUntil) : null
+	);
 </script>
 
 <div class="mb-6 flex items-center justify-between">
@@ -63,8 +71,43 @@
 			name="startsAt"
 			type="datetime-local"
 			required
+			bind:value={startsAt}
 			class="w-full rounded-md border-gray-300 text-sm"
 		/>
+		<label class="flex items-center gap-2 text-sm">
+			<input
+				type="checkbox"
+				name="repeat"
+				value="weekly"
+				bind:checked={repeatWeekly}
+				class="rounded border-gray-300"
+			/>
+			Repeat weekly
+		</label>
+		{#if repeatWeekly}
+			<label class="block text-sm">
+				<span class="text-gray-600">Until</span>
+				<input
+					name="repeatUntil"
+					type="date"
+					required
+					min={startsAt.slice(0, 10) || undefined}
+					bind:value={repeatUntil}
+					class="mt-1 w-full rounded-md border-gray-300 text-sm"
+				/>
+			</label>
+			{#if occurrences}
+				<p
+					class="text-xs {occurrences.length > MAX_OCCURRENCES ? 'text-red-600' : 'text-gray-500'}"
+				>
+					{occurrences.length > MAX_OCCURRENCES
+						? `More than ${MAX_OCCURRENCES} events; pick an earlier date.`
+						: `Creates ${occurrences.length} event${occurrences.length === 1 ? '' : 's'}${
+								occurrences.length ? `, last on ${formatDateTime(occurrences.at(-1)!)}` : ''
+							}.`}
+				</p>
+			{/if}
+		{/if}
 		<textarea
 			name="notes"
 			rows="2"
@@ -74,7 +117,7 @@
 		<button
 			class="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-500"
 		>
-			Add event
+			{repeatWeekly ? 'Add weekly events' : 'Add event'}
 		</button>
 	</form>
 </div>
