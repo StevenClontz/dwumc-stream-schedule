@@ -12,8 +12,10 @@ export default defineConfig({
 				// Set package.json "config.d1DatabaseId" to the ID printed by `npx cf d1 create`.
 				id: pkg.config.d1DatabaseId
 			}),
-			// Not a secret: a shared speedbump password, not real authentication.
-			APP_PASSWORD: bindings.text('MakingDisciples')
+			// Shared speedbump passwords, not real authentication. To keep them out of git,
+			// switch to bindings.secret() and supply values at deploy time (cf deploy --secrets-file).
+			VOLUNTEER_PASSWORD: bindings.text('MakingDisciples'),
+			ADMIN_PASSWORD: bindings.text('MakingDisciples!@')
 		}
 	}
 });

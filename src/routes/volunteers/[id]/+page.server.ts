@@ -4,6 +4,7 @@ import { todayIso } from '#lib/format.ts';
 import { assignments, availability, events, volunteers } from '#lib/server/db/index.ts';
 import { optionalText, parseId, parseStatus, requiredText } from '#lib/server/forms.ts';
 import { assign, setAvailability, unassign } from '#lib/server/scheduling.ts';
+import { VOLUNTEER_COOKIE, requireAdmin } from '#lib/server/gate.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -35,6 +36,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	update: async ({ request, locals, params }) => {
+		requireAdmin(locals);
 		const form = await request.formData();
 		const name = requiredText(form, 'name');
 		if (!name) return fail(400, { error: 'Name is required.' });
@@ -49,15 +51,20 @@ export const actions: Actions = {
 			.where(eq(volunteers.id, parseId(params.id)));
 		return { saved: true };
 	},
-	delete: async ({ locals, params }) => {
-		await locals.db.delete(volunteers).where(eq(volunteers.id, parseId(params.id)));
+	delete: async ({ locals, params, cookies }) => {
+		requireAdmin(locals);
+		const id = parseId(params.id);
+		await locals.db.delete(volunteers).where(eq(volunteers.id, id));
+		if (locals.me?.id === id) cookies.delete(VOLUNTEER_COOKIE, { path: '/' });
 		redirect(303, '/volunteers');
 	},
 	assign: async ({ request, locals, params }) => {
+		requireAdmin(locals);
 		const form = await request.formData();
 		await assign(locals.db, parseId(params.id), parseId(form.get('eventId')));
 	},
 	unassign: async ({ request, locals, params }) => {
+		requireAdmin(locals);
 		const form = await request.formData();
 		await unassign(locals.db, parseId(params.id), parseId(form.get('eventId')));
 	},

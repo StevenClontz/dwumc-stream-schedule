@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { asc } from 'drizzle-orm';
 import { volunteers } from '#lib/server/db/index.ts';
-import { optionalText, requiredText } from '#lib/server/forms.ts';
+import { createVolunteer } from '#lib/server/volunteers.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -14,15 +14,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	create: async ({ request, locals }) => {
-		const form = await request.formData();
-		const name = requiredText(form, 'name');
-		if (!name) return fail(400, { error: 'Name is required.' });
-		await locals.db.insert(volunteers).values({
-			name,
-			email: optionalText(form, 'email'),
-			phone: optionalText(form, 'phone'),
-			notes: optionalText(form, 'notes')
-		});
-		return { created: name };
+		const result = await createVolunteer(locals.db, await request.formData());
+		if ('error' in result) return fail(400, result);
+		return { created: result.name };
 	}
 };

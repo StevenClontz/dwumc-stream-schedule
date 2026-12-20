@@ -4,7 +4,10 @@ A small app for scheduling livestream volunteers. It runs on Cloudflare Workers 
 
 - **Stack:** SvelteKit 3 (Svelte 5, TypeScript), Tailwind CSS 4, Drizzle ORM, Cloudflare D1, and the `cf` CLI.
 - **Models:** Volunteers and Events. Each volunteer can mark each event as _yes_, _maybe_ or _no_. Assignments link volunteers to events, and an event can have any number of volunteers.
-- **Access:** there is no real authentication. The shared password `MakingDisciples` is a speedbump. It is set as `APP_PASSWORD` in `cloudflare.config.ts`.
+- **Access:** there is no real authentication, only two shared passwords that act as speedbumps. Both are set in `cloudflare.config.ts`.
+  - `VOLUNTEER_PASSWORD` (default `MakingDisciples`) lets someone pick or create their volunteer, then mark their own availability.
+  - `ADMIN_PASSWORD` (default `MakingDisciples!@`) unlocks everything: events, all volunteers, assignments and deletes.
+- **Entry flow:** after the password, the home page asks _Who are you?_ Each person picks their name or adds themselves. The choice is kept in a cookie (self-selected, not verified), and they land on their own schedule.
 
 ## Local development
 
