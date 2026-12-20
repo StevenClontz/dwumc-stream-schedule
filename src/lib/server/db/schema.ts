@@ -10,6 +10,8 @@ export const volunteers = sqliteTable('volunteers', {
 	email: text('email'),
 	phone: text('phone'),
 	notes: text('notes'),
+	/** Random secret for the personal calendar feed URL (/calendar/{token}.ics). */
+	calendarToken: text('calendar_token').unique(),
 	createdAt: text('created_at')
 		.notNull()
 		.default(sql`CURRENT_TIMESTAMP`)

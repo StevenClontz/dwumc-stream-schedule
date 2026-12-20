@@ -7,12 +7,73 @@
 	let { data, form }: PageProps = $props();
 
 	const isAdmin = $derived(data.role === 'admin');
+	const webcalUrl = $derived(data.calendarUrl.replace(/^https?:/, 'webcal:'));
+
+	let copied = $state(false);
+	async function copyCalendarUrl() {
+		await navigator.clipboard.writeText(data.calendarUrl);
+		copied = true;
+		setTimeout(() => (copied = false), 2000);
+	}
 </script>
 
 {#if isAdmin}
 	<a href="/volunteers" class="text-sm text-indigo-600 hover:underline">← All volunteers</a>
 {/if}
 <h1 class="mt-2 mb-6 text-2xl font-semibold">{data.volunteer.name}</h1>
+
+<section class="mb-8 rounded-lg bg-white p-4 shadow">
+	<div class="flex flex-wrap items-center gap-3">
+		<h2 class="mr-auto font-medium">Calendar</h2>
+		<a
+			href={webcalUrl}
+			class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-500"
+		>
+			Subscribe
+		</a>
+		<a
+			href="{data.calendarUrl}?download"
+			class="rounded-md px-3 py-1.5 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+		>
+			Download .ics
+		</a>
+	</div>
+	<div class="mt-3 flex gap-2">
+		<input
+			readonly
+			value={data.calendarUrl}
+			aria-label="Calendar feed URL"
+			onfocus={(e) => e.currentTarget.select()}
+			class="min-w-0 flex-1 rounded-md border-gray-300 bg-gray-50 font-mono text-xs text-gray-600"
+		/>
+		<button
+			type="button"
+			onclick={copyCalendarUrl}
+			class="rounded-md px-3 py-1.5 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+		>
+			{copied ? 'Copied' : 'Copy'}
+		</button>
+	</div>
+	<div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+		<p>
+			Shows events {isAdmin ? 'this volunteer is' : "you're"} assigned to. To add it to Google Calendar,
+			use "From URL" with the link above. Keep this link private.
+		</p>
+		<form
+			method="POST"
+			action="?/resetCalendar"
+			use:enhance={({ cancel }) => {
+				if (!confirm('Reset the calendar link? Existing subscriptions will stop updating.'))
+					cancel();
+			}}
+		>
+			<button class="text-red-600 hover:underline">Reset link</button>
+		</form>
+	</div>
+	{#if form && 'calendarReset' in form}
+		<p class="mt-2 text-xs text-green-700">New link created. Subscribe again with the new link.</p>
+	{/if}
+</section>
 
 <div class="grid gap-8 {isAdmin ? 'md:grid-cols-[1fr_18rem]' : ''}">
 	<section class="rounded-lg bg-white shadow">

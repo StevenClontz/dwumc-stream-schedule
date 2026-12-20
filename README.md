@@ -8,6 +8,7 @@ A small app for scheduling livestream volunteers. It runs on Cloudflare Workers 
   - `VOLUNTEER_PASSWORD` (default `MakingDisciples`) lets someone pick or create their volunteer, then mark their own availability.
   - `ADMIN_PASSWORD` (default `MakingDisciples!@`) unlocks everything: events, all volunteers, assignments and deletes.
 - **Entry flow:** after the password, the home page asks _Who are you?_ Each person picks their name or adds themselves. The choice is kept in a cookie (self-selected, not verified), and they land on their own schedule.
+- **Calendar feeds:** each volunteer page has a private `/calendar/{token}.ics` link for the events that volunteer is assigned to. People can subscribe to it or download it. The token is random and stored per volunteer, and **Reset link** replaces it if a link leaks.
 
 ## Local development
 

@@ -20,7 +20,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.me = null;
 	event.locals.role = 'volunteer';
 
-	if (path === '/login') return resolve(event);
+	// Calendar feeds are fetched by calendar apps without cookies; the URL token authorizes them.
+	if (path === '/login' || path.startsWith('/calendar/')) return resolve(event);
 
 	const role = await roleFromToken(event.cookies.get(GATE_COOKIE));
 	if (!role) redirect(303, `/login?next=${encodeURIComponent(path + event.url.search)}`);

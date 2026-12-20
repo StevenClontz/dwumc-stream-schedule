@@ -5,9 +5,10 @@ import { assignments, availability, events, volunteers } from '#lib/server/db/in
 import { optionalText, parseId, parseStatus, requiredText } from '#lib/server/forms.ts';
 import { assign, setAvailability, unassign } from '#lib/server/scheduling.ts';
 import { VOLUNTEER_COOKIE, requireAdmin } from '#lib/server/gate.ts';
+import { ensureCalendarToken, resetCalendarToken } from '#lib/server/calendar.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, params }) => {
+export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const volunteerId = parseId(params.id);
 	const [volunteer, upcoming, availabilityRows, assignmentRows] = await Promise.all([
 		locals.db.query.volunteers.findFirst({ where: eq(volunteers.id, volunteerId) }),
@@ -21,11 +22,14 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	]);
 	if (!volunteer) error(404, 'Volunteer not found');
 
+	const calendarToken = await ensureCalendarToken(locals.db, volunteer);
+
 	const statusByEvent = new Map(availabilityRows.map((a) => [a.eventId, a.status]));
 	const assigned = new Set(assignmentRows.map((a) => a.eventId));
 
 	return {
 		volunteer,
+		calendarUrl: `${url.origin}/calendar/${calendarToken}.ics`,
 		rows: upcoming.map((event) => ({
 			event,
 			status: statusByEvent.get(event.id) ?? null,
@@ -35,6 +39,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions: Actions = {
+	// Allowed for volunteers: hooks only let them reach their own page.
+	resetCalendar: async ({ locals, params }) => {
+		await resetCalendarToken(locals.db, parseId(params.id));
+		return { calendarReset: true };
+	},
 	update: async ({ request, locals, params }) => {
 		requireAdmin(locals);
 		const form = await request.formData();
