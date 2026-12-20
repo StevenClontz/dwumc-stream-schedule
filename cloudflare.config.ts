@@ -11,11 +11,7 @@ export default defineConfig({
 				name: 'dwumc-stream-schedule',
 				// Set package.json "config.d1DatabaseId" to the ID printed by `npx cf d1 create`.
 				id: pkg.config.d1DatabaseId
-			}),
-			// Shared speedbump passwords, not real authentication. To keep them out of git,
-			// switch to bindings.secret() and supply values at deploy time (cf deploy --secrets-file).
-			VOLUNTEER_PASSWORD: bindings.text('MakingDisciples'),
-			ADMIN_PASSWORD: bindings.text('MakingDisciples!@')
+			})
 		}
 	}
 });

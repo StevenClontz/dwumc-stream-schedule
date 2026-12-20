@@ -11,7 +11,10 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const eventId = parseId(params.id);
 	const [event, allVolunteers, availabilityRows, assignmentRows] = await Promise.all([
 		locals.db.query.events.findFirst({ where: eq(events.id, eventId) }),
-		locals.db.select().from(volunteers).orderBy(asc(volunteers.name)),
+		locals.db
+			.select({ id: volunteers.id, name: volunteers.name })
+			.from(volunteers)
+			.orderBy(asc(volunteers.name)),
 		locals.db.select().from(availability).where(eq(availability.eventId, eventId)),
 		locals.db.select().from(assignments).where(eq(assignments.eventId, eventId))
 	]);

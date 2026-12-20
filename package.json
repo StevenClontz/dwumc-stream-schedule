@@ -20,6 +20,7 @@
 		"deploy": "vite build && cf deploy",
 		"db:migrate:local": "cf d1 migrations apply $npm_package_config_d1DatabaseId --local",
 		"db:migrate:remote": "cf d1 migrations apply $npm_package_config_d1DatabaseId",
+		"admin:create": "node scripts/create-admin.ts",
 		"db:seed:local": "cf d1 raw $npm_package_config_d1DatabaseId --local --sql \"$(cat seed.sql)\"",
 		"cf-typegen": "cf workers types"
 	},

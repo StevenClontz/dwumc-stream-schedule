@@ -1,9 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { GATE_COOKIE, VOLUNTEER_COOKIE } from '#lib/server/gate.ts';
+import { destroySession } from '#lib/server/auth.ts';
 import type { RequestHandler } from './$types';
 
-export const POST: RequestHandler = ({ cookies }) => {
-	cookies.delete(GATE_COOKIE, { path: '/' });
-	cookies.delete(VOLUNTEER_COOKIE, { path: '/' });
+export const POST: RequestHandler = async ({ cookies, locals }) => {
+	await destroySession(locals.db, cookies);
 	redirect(303, '/login');
 };

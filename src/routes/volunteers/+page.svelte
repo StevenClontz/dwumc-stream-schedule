@@ -17,6 +17,17 @@
 				>
 					<span>
 						<span class="font-medium">{volunteer.name}</span>
+						{#if volunteer.isAdmin}
+							<span
+								class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800"
+							>
+								Admin
+							</span>
+						{:else if !volunteer.hasAccount}
+							<span class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">
+								No sign-in
+							</span>
+						{/if}
 						{#if volunteer.email}<span class="ml-2 text-sm text-gray-500">
 								{volunteer.email}
 							</span>{/if}
@@ -38,6 +49,9 @@
 		class="space-y-3 self-start rounded-lg bg-white p-4 shadow"
 	>
 		<h2 class="font-medium">New volunteer</h2>
+		<p class="text-xs text-gray-500">
+			To let them sign in, add an email, then send an invite from their page.
+		</p>
 		<input
 			name="name"
 			required

@@ -7,9 +7,13 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	const all = await locals.db.query.volunteers.findMany({
 		orderBy: asc(volunteers.name),
+		columns: { id: true, name: true, email: true, isAdmin: true, passwordHash: true },
 		with: { assignments: { columns: { eventId: true } } }
 	});
-	return { volunteers: all };
+	// Replace the hash with a flag before sending rows to the browser.
+	return {
+		volunteers: all.map(({ passwordHash, ...v }) => ({ ...v, hasAccount: passwordHash !== null }))
+	};
 };
 
 export const actions: Actions = {

@@ -18,14 +18,14 @@
 </svelte:head>
 
 <div class="min-h-screen bg-gray-50 text-gray-900">
-	{#if page.url.pathname !== '/login'}
+	{#if data.me}
 		<header class="border-b border-gray-200 bg-white">
 			<nav class="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
 				<a href="/" class="font-semibold">Stream Schedule</a>
 				{#if data.role === 'admin'}
 					<span
 						class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800"
-						title="Signed in with the admin password"
+						title="Your account can manage events and volunteers"
 					>
 						Admin
 					</span>
@@ -40,22 +40,16 @@
 						{link.label}
 					</a>
 				{/each}
-				{#if data.me}
-					<a
-						href="/volunteers/{data.me.id}"
-						class="text-sm {page.url.pathname === `/volunteers/${data.me.id}`
-							? 'font-medium text-indigo-600'
-							: 'text-gray-600 hover:text-gray-900'}"
-					>
-						My schedule
-					</a>
-				{/if}
+				<a
+					href="/volunteers/{data.me.id}"
+					class="text-sm {page.url.pathname === `/volunteers/${data.me.id}`
+						? 'font-medium text-indigo-600'
+						: 'text-gray-600 hover:text-gray-900'}"
+				>
+					My schedule
+				</a>
 				<span class="ml-auto text-sm text-gray-500">
-					{#if data.me}
-						{data.me.name} · <a href="/" class="text-indigo-600 hover:underline">Switch</a>
-					{:else}
-						<a href="/" class="text-indigo-600 hover:underline">Who are you?</a>
-					{/if}
+					Signed in as {data.me.name}
 				</span>
 				<form method="POST" action="/logout">
 					<button class="text-sm text-gray-500 hover:text-gray-900">Log out</button>

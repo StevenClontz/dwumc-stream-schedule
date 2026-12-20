@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import AvailabilityPicker from '#lib/components/AvailabilityPicker.svelte';
 	import { formatDateTime } from '#lib/format.ts';
+	import { passwordEmail } from '#lib/emailText.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -9,18 +10,39 @@
 	const isAdmin = $derived(data.role === 'admin');
 	const webcalUrl = $derived(data.calendarUrl.replace(/^https?:/, 'webcal:'));
 
-	let copied = $state(false);
-	async function copyCalendarUrl() {
-		await navigator.clipboard.writeText(data.calendarUrl);
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
+	/** Which Copy button was clicked last, so it can say "Copied". */
+	let copied = $state<string | null>(null);
+	async function copy(key: string, text: string) {
+		await navigator.clipboard.writeText(text);
+		copied = key;
+		setTimeout(() => {
+			if (copied === key) copied = null;
+		}, 2000);
+	}
+
+	const linkResult = $derived(form && 'passwordLink' in form ? form.passwordLink : null);
+	const draft = $derived(linkResult ? passwordEmail(linkResult) : null);
+	const mailto = $derived(
+		linkResult && draft
+			? `mailto:${encodeURIComponent(linkResult.email)}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`
+			: null
+	);
+	const showSidebar = $derived(isAdmin || data.isSelf);
+
+	function formatDate(iso: string) {
+		return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 	}
 </script>
 
 {#if isAdmin}
 	<a href="/volunteers" class="text-sm text-indigo-600 hover:underline">← All volunteers</a>
 {/if}
-<h1 class="mt-2 mb-6 text-2xl font-semibold">{data.volunteer.name}</h1>
+<h1 class="mt-2 mb-6 flex items-center gap-2 text-2xl font-semibold">
+	{data.volunteer.name}
+	{#if data.volunteer.isAdmin}
+		<span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Admin</span>
+	{/if}
+</h1>
 
 <section class="mb-8 rounded-lg bg-white p-4 shadow">
 	<div class="flex flex-wrap items-center gap-3">
@@ -48,10 +70,10 @@
 		/>
 		<button
 			type="button"
-			onclick={copyCalendarUrl}
+			onclick={() => copy('calendar', data.calendarUrl)}
 			class="rounded-md px-3 py-1.5 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
 		>
-			{copied ? 'Copied' : 'Copy'}
+			{copied === 'calendar' ? 'Copied' : 'Copy'}
 		</button>
 	</div>
 	<div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
@@ -75,7 +97,7 @@
 	{/if}
 </section>
 
-<div class="grid gap-8 {isAdmin ? 'md:grid-cols-[1fr_18rem]' : ''}">
+<div class="grid gap-8 {showSidebar ? 'md:grid-cols-[1fr_18rem]' : ''}">
 	<section class="rounded-lg bg-white shadow">
 		<h2 class="border-b border-gray-200 px-4 py-3 font-medium">Upcoming events</h2>
 		<table class="w-full text-sm">
@@ -184,19 +206,161 @@
 					Save
 				</button>
 			</form>
-			<form
-				method="POST"
-				action="?/delete"
-				use:enhance={({ cancel }) => {
-					if (!confirm('Delete this volunteer and their availability/assignments?')) cancel();
-				}}
-			>
-				<button
-					class="w-full rounded-md px-3 py-2 text-sm text-red-600 ring-1 ring-red-200 hover:bg-red-50"
+			<section class="space-y-3 rounded-lg bg-white p-4 shadow">
+				<h2 class="font-medium">Sign-in</h2>
+				<p class="text-sm text-gray-600">
+					{#if data.account.state === 'no-email'}
+						No email yet. Add one above so they can sign in.
+					{:else if data.account.state === 'not-invited'}
+						Not invited yet.
+					{:else if data.account.state === 'invited'}
+						Invite sent; the link expires {formatDate(data.account.expiresAt)}.
+					{:else}
+						Active.
+						{#if data.account.resetPendingUntil}
+							A reset link is open until {formatDate(data.account.resetPendingUntil)}.
+						{/if}
+					{/if}
+				</p>
+				{#if data.account.state !== 'no-email' && !(data.isSelf && data.account.state === 'active')}
+					<form method="POST" action="?/passwordLink" use:enhance>
+						<button
+							class="w-full rounded-md px-3 py-2 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+						>
+							{#if data.account.state === 'active'}
+								Make reset-password link
+							{:else if data.account.state === 'invited'}
+								Make a new invite link
+							{:else}
+								Make invite link
+							{/if}
+						</button>
+					</form>
+				{/if}
+				{#if form && 'linkError' in form}<p class="text-sm text-red-600">{form.linkError}</p>{/if}
+
+				{#if linkResult && draft && mailto}
+					<div class="space-y-2 rounded-md bg-indigo-50 p-3 text-sm">
+						<p class="text-xs text-indigo-900">
+							{linkResult.kind === 'reset'
+								? 'They have been signed out. Send them this email:'
+								: 'Send them this email:'}
+						</p>
+						<div class="text-xs text-gray-600">To: {linkResult.email}</div>
+						<div class="flex gap-2">
+							<input
+								readonly
+								value={draft.subject}
+								aria-label="Email subject"
+								onfocus={(e) => e.currentTarget.select()}
+								class="min-w-0 flex-1 rounded-md border-gray-300 bg-white text-xs"
+							/>
+							<button
+								type="button"
+								onclick={() => copy('subject', draft.subject)}
+								class="rounded-md bg-white px-2 text-xs ring-1 ring-gray-300 hover:bg-gray-50"
+							>
+								{copied === 'subject' ? 'Copied' : 'Copy'}
+							</button>
+						</div>
+						<textarea
+							readonly
+							rows="8"
+							aria-label="Email body"
+							onfocus={(e) => e.currentTarget.select()}
+							class="w-full rounded-md border-gray-300 bg-white text-xs">{draft.body}</textarea
+						>
+						<div class="flex gap-2">
+							<button
+								type="button"
+								onclick={() => copy('body', draft.body)}
+								class="flex-1 rounded-md bg-white px-2 py-1 text-xs ring-1 ring-gray-300 hover:bg-gray-50"
+							>
+								{copied === 'body' ? 'Copied' : 'Copy body'}
+							</button>
+							<a
+								href={mailto}
+								class="flex-1 rounded-md bg-indigo-600 px-2 py-1 text-center text-xs text-white hover:bg-indigo-500"
+							>
+								Open in email app
+							</a>
+						</div>
+						<p class="text-xs text-gray-500">
+							This link is shown only once. Make a new one if you lose it.
+						</p>
+					</div>
+				{/if}
+
+				{#if !data.isSelf}
+					<form method="POST" action="?/setAdmin" use:enhance>
+						<input type="hidden" name="isAdmin" value={String(!data.volunteer.isAdmin)} />
+						<button class="text-xs text-gray-600 hover:underline">
+							{data.volunteer.isAdmin ? 'Remove admin access' : 'Make admin'}
+						</button>
+					</form>
+				{/if}
+			</section>
+			{#if !data.isSelf}
+				<form
+					method="POST"
+					action="?/delete"
+					use:enhance={({ cancel }) => {
+						if (!confirm('Delete this volunteer and their availability/assignments?')) cancel();
+					}}
 				>
-					Delete volunteer
-				</button>
-			</form>
+					<button
+						class="w-full rounded-md px-3 py-2 text-sm text-red-600 ring-1 ring-red-200 hover:bg-red-50"
+					>
+						Delete volunteer
+					</button>
+				</form>
+			{/if}
 		</div>
+	{/if}
+	{#if data.isSelf}
+		<form
+			method="POST"
+			action="?/changePassword"
+			use:enhance
+			class="space-y-3 self-start rounded-lg bg-white p-4 shadow {isAdmin ? 'md:col-start-2' : ''}"
+		>
+			<h2 class="font-medium">Change password</h2>
+			<input
+				type="password"
+				name="current"
+				autocomplete="current-password"
+				required
+				placeholder="Current password"
+				class="w-full rounded-md border-gray-300 text-sm"
+			/>
+			<input
+				type="password"
+				name="password"
+				autocomplete="new-password"
+				required
+				minlength={data.minPasswordLength}
+				placeholder="New password ({data.minPasswordLength}+ characters)"
+				class="w-full rounded-md border-gray-300 text-sm"
+			/>
+			<input
+				type="password"
+				name="confirm"
+				autocomplete="new-password"
+				required
+				placeholder="New password again"
+				class="w-full rounded-md border-gray-300 text-sm"
+			/>
+			{#if form && 'passwordError' in form}
+				<p class="text-sm text-red-600">{form.passwordError}</p>
+			{/if}
+			{#if form && 'passwordChanged' in form}
+				<p class="text-sm text-green-700">Password changed. Other devices were signed out.</p>
+			{/if}
+			<button
+				class="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-500"
+			>
+				Change password
+			</button>
+		</form>
 	{/if}
 </div>

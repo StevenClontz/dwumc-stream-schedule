@@ -7,15 +7,37 @@ export type AvailabilityStatus = (typeof availabilityStatuses)[number];
 export const volunteers = sqliteTable('volunteers', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	name: text('name').notNull(),
-	email: text('email'),
+	/** Login identity: stored trimmed and lowercased. Unique, but NULL is allowed. */
+	email: text('email').unique(),
 	phone: text('phone'),
 	notes: text('notes'),
 	/** Random secret for the personal calendar feed URL (/calendar/{token}.ics). */
 	calendarToken: text('calendar_token').unique(),
+	/** PBKDF2 hash; NULL means this volunteer can't sign in (not invited yet). */
+	passwordHash: text('password_hash'),
+	isAdmin: integer('is_admin', { mode: 'boolean' }).notNull().default(false),
+	/** SHA-256 of the outstanding invite/reset link token, if any. */
+	passwordTokenHash: text('password_token_hash').unique(),
+	/** ISO timestamp after which the invite/reset link stops working. */
+	passwordTokenExpiresAt: text('password_token_expires_at'),
 	createdAt: text('created_at')
 		.notNull()
 		.default(sql`CURRENT_TIMESTAMP`)
 });
+
+/** Signed-in browsers. The cookie holds a random token; only its SHA-256 is stored. */
+export const sessions = sqliteTable(
+	'sessions',
+	{
+		idHash: text('id_hash').primaryKey(),
+		volunteerId: integer('volunteer_id')
+			.notNull()
+			.references(() => volunteers.id, { onDelete: 'cascade' }),
+		/** ISO timestamp. */
+		expiresAt: text('expires_at').notNull()
+	},
+	(t) => [index('sessions_volunteer_id_idx').on(t.volunteerId)]
+);
 
 export const events = sqliteTable(
 	'events',
