@@ -1,0 +1,9 @@
+Hi <%= @user.first_name %>,
+
+You've been added as a livestream volunteer. Use this link to set your password:
+
+<%= edit_user_password_url(reset_password_token: @token) %>
+
+The link works once and expires on <%= @user.password_link_expires_at.strftime("%A, %B %-d") %>. After that, sign in at <%= new_user_session_url %> with this email address (<%= @user.email %>) to mark when you're available and see your assignments.
+
+Thanks for serving!

@@ -1,0 +1,10 @@
+<h1 class="mb-6 text-2xl font-semibold">Change password</h1>
+<%= form_with model: @user, url: account_path, method: :patch, class: "card max-w-md space-y-4 p-4" do |form| %>
+  <%= render "shared/errors", record: @user %>
+  <label class="field">Current password <%= form.password_field :current_password, required: true, autocomplete: "current-password" %></label>
+  <label class="field">New password (<%= User.password_length.min %>+ characters)
+    <%= form.password_field :password, required: true, minlength: User.password_length.min, autocomplete: "new-password" %>
+  </label>
+  <label class="field">New password again <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %></label>
+  <%= form.submit "Change password", class: "btn btn-primary" %>
+<% end %>

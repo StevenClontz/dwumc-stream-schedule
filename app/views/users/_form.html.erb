@@ -1,0 +1,12 @@
+<%# locals: (user:) %>
+<%= form_with model: user, class: "card max-w-md space-y-4 p-4" do |form| %>
+  <%= render "shared/errors", record: user %>
+  <label class="field">Name <%= form.text_field :name, required: true %></label>
+  <label class="field">Email (needed to sign in) <%= form.email_field :email %></label>
+  <label class="field">Phone <%= form.telephone_field :phone %></label>
+  <label class="field">Notes (only admins see these) <%= form.text_area :notes, rows: 3 %></label>
+  <div class="flex gap-3">
+    <%= form.submit user.new_record? ? "Add volunteer" : "Save", class: "btn btn-primary" %>
+    <%= link_to "Cancel", user.new_record? ? users_path : user, class: "btn" %>
+  </div>
+<% end %>

@@ -1,0 +1,21 @@
+default: &default
+  adapter: sqlite3
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: storage/development.sqlite3
+
+test:
+  <<: *default
+  database: storage/test.sqlite3
+
+# Each deploy gets a new release folder, so the database must live outside the app.
+# Failing here is better than silently starting with an empty database.
+<% if Rails.env.production? && ENV["DATABASE_PATH"].blank? %>
+<% raise "Set DATABASE_PATH to a SQLite file outside the release folder (see README)." %>
+<% end %>
+production:
+  <<: *default
+  database: <%= ENV["DATABASE_PATH"] %>

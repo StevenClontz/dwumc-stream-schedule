@@ -1,0 +1,20 @@
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Volunteers</h1>
+  <%= link_to "New volunteer", new_user_path, class: "btn btn-primary" %>
+</div>
+
+<ul class="card divide-y divide-gray-200">
+  <% @users.each do |user| %>
+    <li>
+      <%= link_to user, class: "flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-gray-50" do %>
+        <span>
+          <span class="font-medium"><%= user.name %></span>
+          <% if user.admin? %><span class="badge badge-admin">Admin</span><% end %>
+          <% unless user.account_status == :active %><span class="badge"><%= user.account_status == :invited ? "Invited" : "No sign-in" %></span><% end %>
+          <span class="ml-1 text-sm text-gray-500"><%= user.email %></span>
+        </span>
+        <span class="text-sm whitespace-nowrap text-gray-500"><%= pluralize user.assignments.size, "assignment" %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

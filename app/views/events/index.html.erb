@@ -1,0 +1,32 @@
+<div class="mb-6 flex flex-wrap items-center gap-4">
+  <h1 class="mr-auto text-2xl font-semibold"><%= @showing_past ? "Past events" : "Events" %></h1>
+  <% if @showing_past %>
+    <%= link_to "Show upcoming", events_path, class: "link text-sm" %>
+  <% else %>
+    <%= link_to "Show past", events_path(when: "past"), class: "link text-sm" %>
+  <% end %>
+  <%= link_to "New event", new_event_path, class: "btn btn-primary" %>
+</div>
+
+<ul class="card divide-y divide-gray-200">
+  <% @events.each do |event| %>
+    <li>
+      <%= link_to event, class: "block px-4 py-3 hover:bg-gray-50" do %>
+        <div class="flex items-baseline justify-between gap-4">
+          <span class="font-medium"><%= event.title %></span>
+          <span class="text-sm whitespace-nowrap text-gray-500"><%= event.starts_label %></span>
+        </div>
+        <div class="mt-1 text-sm text-gray-500">
+          <% if event.assigned_users.any? %>
+            <%= event.assigned_users.map(&:name).join(", ") %>
+          <% else %>
+            <span class="text-amber-700">No volunteers assigned</span>
+          <% end %>
+        </div>
+      <% end %>
+    </li>
+  <% end %>
+  <% if @events.empty? %>
+    <li class="px-4 py-6 text-center text-sm text-gray-500">No <%= @showing_past ? "past" : "upcoming" %> events.</li>
+  <% end %>
+</ul>

@@ -1,0 +1,10 @@
+<%# locals: (entry:) %>
+<%= form_with url: user_event_availability_path(entry.user, entry.event), method: :patch, class: "inline-flex gap-1" do %>
+  <% [ *Availability::STATUSES, nil ].each do |status| %>
+    <% active = entry.status == status %>
+    <button name="status" value="<%= status %>" aria-pressed="<%= active %>"
+      class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset <%= status_button_classes(status, active: active) %>">
+      <%= status ? status.capitalize : "Clear" %>
+    </button>
+  <% end %>
+<% end %>

@@ -1,0 +1,24 @@
+<%# locals: (user:) %>
+<section class="card mb-6 flex flex-wrap items-start gap-3 p-4 text-sm">
+  <div class="mr-auto space-y-1 text-gray-600">
+    <p><%= [ user.email, user.phone ].compact.join(" · ") %></p>
+    <p>Sign-in: <%= account_status_text(user) %></p>
+    <% if user.notes %><%= simple_format h(user.notes) %><% end %>
+  </div>
+  <% if (label = password_link_label(user)) && !(user == current_user && user.password_set?) %>
+    <%= button_to label, user_invitation_path(user), class: "btn" %>
+  <% end %>
+  <%= link_to "Edit", edit_user_path(user), class: "btn" %>
+  <% if can? :change_admin_access, user %>
+    <% if user.admin? %>
+      <%= button_to "Remove admin access", user_admin_access_path(user), method: :delete, class: "btn" %>
+    <% else %>
+      <%= button_to "Make admin", user_admin_access_path(user), class: "btn",
+            form: { data: { turbo_confirm: "Let #{user.name} manage all events and volunteers?" } } %>
+    <% end %>
+  <% end %>
+  <% if can? :destroy, user %>
+    <%= button_to "Delete", user, method: :delete, class: "btn btn-danger",
+          form: { data: { turbo_confirm: "Delete this volunteer and their availability and assignments?" } } %>
+  <% end %>
+</section>

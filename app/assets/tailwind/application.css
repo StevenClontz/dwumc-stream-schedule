@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+@layer components {
+  .card {
+    @apply rounded-lg bg-white shadow;
+  }
+
+  .field {
+    @apply block space-y-1 text-sm text-gray-600;
+  }
+
+  .field input,
+  .field textarea {
+    @apply w-full rounded-md border-gray-300 text-sm text-gray-900;
+  }
+
+  .btn {
+    @apply inline-block cursor-pointer rounded-md px-3 py-2 text-center text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50;
+  }
+
+  .btn-primary {
+    @apply bg-indigo-600 text-white ring-indigo-600 hover:bg-indigo-500;
+  }
+
+  .btn-danger {
+    @apply text-red-600 ring-red-200 hover:bg-red-50;
+  }
+
+  .btn-small {
+    @apply px-3 py-1 text-xs;
+  }
+
+  .badge {
+    @apply rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600;
+  }
+
+  .badge-admin {
+    @apply bg-amber-100 text-amber-800;
+  }
+
+  .link {
+    @apply cursor-pointer text-indigo-600 hover:underline;
+  }
+}
