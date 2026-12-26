@@ -1,0 +1,3 @@
+<%# locals: (user:) %>
+<% if user.email %><%= mail_to user.email, class: "link" %><% end %>
+<% if user.phone %><%= phone_to user.phone, class: "link" %><% end %>

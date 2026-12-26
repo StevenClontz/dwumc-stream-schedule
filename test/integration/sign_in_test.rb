@@ -10,7 +10,7 @@ class SignInTest < ActionDispatch::IntegrationTest
     post user_session_path, params: { user: { email: "ALEX@example.com", password: "correct horse" } }
     assert_redirected_to root_path
     delete destroy_user_session_path
-    get root_path
+    get edit_account_path
     assert_redirected_to new_user_session_path
   end
 

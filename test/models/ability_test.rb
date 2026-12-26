@@ -11,21 +11,26 @@ class AbilityTest < ActiveSupport::TestCase
     assert ability.cannot?(:change_admin_access, users(:admin))
   end
 
-  test "volunteers manage only their own availability and calendar link" do
+  test "volunteers see events and contacts, and manage only their own availability and calendar link" do
     alex, jordan = users(:alex), users(:jordan)
     ability = Ability.new(alex)
+    assert ability.can?(:index, Event)
+    assert ability.can?(:index, User)
     assert ability.can?(:show, alex)
     assert ability.can?(:reset_calendar_token, alex)
     assert ability.can?(:update, Availability.new(user: alex))
 
     assert ability.cannot?(:update, Availability.new(user: jordan))
     [ :show, :reset_calendar_token ].each { |action| assert ability.cannot?(action, jordan) }
-    [ :index, :update, :destroy, :invite, :change_admin_access ].each { |action| assert ability.cannot?(action, alex) }
-    [ :index, :show, :create ].each { |action| assert ability.cannot?(action, Event) }
+    [ :update, :destroy, :invite, :change_admin_access ].each { |action| assert ability.cannot?(action, alex) }
+    [ :show, :create, :update, :destroy ].each { |action| assert ability.cannot?(action, Event) }
     assert ability.cannot?(:create, Assignment)
   end
 
-  test "signed-out visitors can do nothing" do
-    assert Ability.new(nil).cannot?(:show, User)
+  test "signed-out visitors can only list events" do
+    ability = Ability.new(nil)
+    assert ability.can?(:index, Event)
+    [ :show, :create, :update, :destroy ].each { |action| assert ability.cannot?(action, Event) }
+    [ :index, :show ].each { |action| assert ability.cannot?(action, User) }
   end
 end

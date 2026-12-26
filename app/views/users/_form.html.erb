@@ -4,6 +4,7 @@
   <label class="field">Name <%= form.text_field :name, required: true %></label>
   <label class="field">Email (needed to sign in) <%= form.email_field :email %></label>
   <label class="field">Phone <%= form.telephone_field :phone %></label>
+  <p class="text-xs text-gray-500">Other volunteers can see the email and phone number when they're signed in.</p>
   <label class="field">Notes (only admins see these) <%= form.text_area :notes, rows: 3 %></label>
   <div class="flex gap-3">
     <%= form.submit user.new_record? ? "Add volunteer" : "Save", class: "btn btn-primary" %>

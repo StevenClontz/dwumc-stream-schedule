@@ -1,16 +1,18 @@
 <header class="border-b border-gray-200 bg-white">
   <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
     <%= link_to "Stream Schedule", root_path, class: "font-semibold" %>
-    <% if current_user.admin? %>
-      <%= nav_link_to "Events", events_path %>
+    <%= nav_link_to "Events", events_path %>
+    <% if user_signed_in? %>
       <%= nav_link_to "Volunteers", users_path, active: request.path.start_with?(users_path) && !current_page?(user_path(current_user)) %>
+      <%= nav_link_to "My schedule", user_path(current_user), active: current_page?(user_path(current_user)) %>
+      <span class="ml-auto text-sm text-gray-500">
+        <%= current_user.name %>
+        <% if current_user.admin? %><span class="badge badge-admin">Admin</span><% end %>
+      </span>
+      <%= nav_link_to "Password", edit_account_path %>
+      <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "cursor-pointer text-sm text-gray-600 hover:text-gray-900" %>
+    <% else %>
+      <span class="ml-auto"><%= nav_link_to "Sign in", new_user_session_path %></span>
     <% end %>
-    <%= nav_link_to "My schedule", user_path(current_user), active: current_page?(user_path(current_user)) %>
-    <span class="ml-auto text-sm text-gray-500">
-      <%= current_user.name %>
-      <% if current_user.admin? %><span class="badge badge-admin">Admin</span><% end %>
-    </span>
-    <%= nav_link_to "Password", edit_account_path %>
-    <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "cursor-pointer text-sm text-gray-600 hover:text-gray-900" %>
   </nav>
 </header>

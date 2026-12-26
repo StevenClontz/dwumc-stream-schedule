@@ -29,6 +29,12 @@ class User < ApplicationRecord
 
   def first_name = name.split.first
 
+  # "Alex R.", for people who aren't signed in.
+  def public_name
+    first, *rest = name.split
+    rest.empty? ? first : "#{first} #{rest.last.first}."
+  end
+
   def password_set? = encrypted_password.present?
 
   # :no_email, :not_invited, :invited (link still valid) or :active

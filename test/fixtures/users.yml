@@ -8,6 +8,7 @@ admin:
 alex:
   name: Alex Rivera
   email: alex@example.com
+  phone: 555-0101
   notes: Prefers mornings
   calendar_token: alexToken
   encrypted_password: <%= Devise::Encryptor.digest(User, "correct horse") %>

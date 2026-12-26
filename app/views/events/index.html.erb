@@ -1,3 +1,6 @@
+<%# Public page: signed-out visitors must only see shortened names and no contact details. %>
+<% show_contacts = can? :index, User %>
+
 <div class="mb-6 flex flex-wrap items-center gap-4">
   <h1 class="mr-auto text-2xl font-semibold"><%= @showing_past ? "Past events" : "Events" %></h1>
   <% if @showing_past %>
@@ -5,25 +8,31 @@
   <% else %>
     <%= link_to "Show past", events_path(when: "past"), class: "link text-sm" %>
   <% end %>
-  <%= link_to "New event", new_event_path, class: "btn btn-primary" %>
+  <%= link_to "New event", new_event_path, class: "btn btn-primary" if can? :create, Event %>
 </div>
 
 <ul class="card divide-y divide-gray-200">
   <% @events.each do |event| %>
-    <li>
-      <%= link_to event, class: "block px-4 py-3 hover:bg-gray-50" do %>
-        <div class="flex items-baseline justify-between gap-4">
+    <li class="px-4 py-3">
+      <div class="flex items-baseline justify-between gap-4">
+        <%= link_to_if can?(:show, event), event.title, event, class: "font-medium hover:underline" do %>
           <span class="font-medium"><%= event.title %></span>
-          <span class="text-sm whitespace-nowrap text-gray-500"><%= event.starts_label %></span>
-        </div>
-        <div class="mt-1 text-sm text-gray-500">
-          <% if event.assigned_users.any? %>
-            <%= event.assigned_users.map(&:name).join(", ") %>
-          <% else %>
-            <span class="text-amber-700">No volunteers assigned</span>
-          <% end %>
-        </div>
-      <% end %>
+        <% end %>
+        <span class="text-sm whitespace-nowrap text-gray-500"><%= event.starts_label %></span>
+      </div>
+      <div class="mt-1 text-sm text-gray-500">
+        <% if event.assigned_users.empty? %>
+          <span class="text-amber-700">No volunteers assigned</span>
+        <% elsif show_contacts %>
+          <ul class="space-y-1">
+            <% event.assigned_users.each do |user| %>
+              <li class="flex flex-wrap gap-x-3"><span><%= user.name %></span> <%= render "shared/contact", user: user %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <%= event.assigned_users.map(&:public_name).join(", ") %>
+        <% end %>
+      </div>
     </li>
   <% end %>
   <% if @events.empty? %>

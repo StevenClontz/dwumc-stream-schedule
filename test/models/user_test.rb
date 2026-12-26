@@ -11,6 +11,11 @@ class UserTest < ActiveSupport::TestCase
     assert_not User.new.valid?
   end
 
+  test "public name hides the surname" do
+    names = [ "Alex Rivera", "Mary Ann van Dyke", "Cher" ]
+    assert_equal [ "Alex R.", "Mary D.", "Cher" ], names.map { |name| User.new(name: name).public_name }
+  end
+
   test "many users can have no email, but emails are unique ignoring case" do
     assert User.new(name: "Another", email: "").valid?
     assert_not User.new(name: "Another", email: " ALEX@example.com ").valid?

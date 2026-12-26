@@ -7,8 +7,24 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     @event = events(:worship)
   end
 
-  test "signed-out visitors are sent to sign in" do
-    [ root_path, events_path, users_path, user_path(@alex), edit_account_path ].each do |path|
+  test "signed-out visitors see the schedule with shortened names and nothing private" do
+    @event.update!(notes: "Door code 1234")
+    Assignment.create!(user: @alex, event: @event)
+
+    get root_path
+    assert_redirected_to events_path
+    follow_redirect!
+    assert_select "li", /Sunday Worship.*Alex R\./m
+    [ "Rivera", "alex@example.com", "555-0101", "Prefers mornings", "Door code" ].each { |text| assert_no_match text, response.body }
+    assert_select "a[href=?]", new_event_path, count: 0
+    assert_select "a[href=?]", event_path(@event), count: 0
+
+    get events_path(when: "past")
+    assert_select "li", /Last Week/
+  end
+
+  test "signed-out visitors are sent to sign in for everything else" do
+    [ event_path(@event), new_event_path, edit_event_path(@event), users_path, user_path(@alex), edit_account_path ].each do |path|
       get path
       assert_redirected_to new_user_session_path
     end
@@ -26,9 +42,27 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", user_event_assignment_path(@alex, @event), count: 0
   end
 
+  test "a volunteer sees names and contact details on both lists, without admin controls" do
+    @event.update!(notes: "Door code 1234")
+    Assignment.create!(user: @alex, event: @event)
+    sign_in @jordan
+
+    [ events_path, users_path ].each do |path|
+      get path
+      assert_response :success
+      assert_select "li", /Alex Rivera/
+      assert_select "a[href=?]", "mailto:alex@example.com"
+      assert_select "a[href=?]", "tel:555-0101"
+      [ "Prefers mornings", "Door code", "No sign-in" ].each { |text| assert_no_match text, response.body }
+      [ new_event_path, event_path(@event), new_user_path, user_path(@alex) ].each do |link|
+        assert_select "a[href=?]", link, count: 0
+      end
+    end
+  end
+
   test "a volunteer can't open other pages" do
     sign_in @alex
-    [ user_path(@jordan), users_path, new_user_path, edit_user_path(@alex), events_path, event_path(@event), new_event_path ].each do |path|
+    [ user_path(@jordan), new_user_path, edit_user_path(@alex), event_path(@event), new_event_path ].each do |path|
       get path
       assert_redirected_to root_path, path
     end

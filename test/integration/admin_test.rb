@@ -19,6 +19,18 @@ class AdminTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the lists have full names, contact details and admin controls" do
+    Assignment.create!(user: @alex, event: @event)
+    get events_path
+    assert_select "li", /Alex Rivera/
+    assert_select "a[href=?]", "tel:555-0101"
+    assert_select "a[href=?]", event_path(@event)
+    assert_select "a[href=?]", new_event_path
+    get users_path
+    assert_select "a[href=?]", user_path(@alex)
+    assert_select "li", /Sam Patel\s+No sign-in/
+  end
+
   test "creates timed, all-day and repeating events" do
     post events_path, params: { event: { title: "Study", all_day: "0", start_date: "2027-01-06", start_time: "18:30", repeat_weekly: "0", repeat_until: "" } }
     assert_redirected_to Event.last

@@ -1,9 +1,11 @@
-# Admins start at events, volunteers at their own schedule.
+# Volunteers start at their own schedule, everyone else at the events list.
 class HomeController < ApplicationController
+  skip_before_action :authenticate_user!
   skip_authorization_check
 
   def show
     flash.keep
-    redirect_to current_user.admin? ? events_path : user_path(current_user)
+    volunteer = user_signed_in? && !current_user.admin?
+    redirect_to(volunteer ? user_path(current_user) : events_path)
   end
 end
