@@ -1,0 +1,23 @@
+<%# locals: (user:) %>
+<% feed_url = calendar_url(user.calendar_token) %>
+<section class="card mb-6 p-4" data-controller="clipboard">
+  <div class="flex flex-wrap items-center gap-3">
+    <h2 class="mr-auto font-medium">Calendar</h2>
+    <%= link_to "Subscribe", feed_url.sub(/\Ahttps?:/, "webcal:"), class: "btn btn-primary" %>
+    <%= link_to "Download .ics", calendar_path(user.calendar_token, download: true), class: "btn", data: { turbo: false } %>
+  </div>
+  <div class="mt-3 flex gap-2">
+    <input readonly value="<%= feed_url %>" aria-label="Calendar feed URL"
+      data-clipboard-target="source" data-action="focus->clipboard#select"
+      class="min-w-0 flex-1 rounded-md border-gray-300 bg-gray-50 font-mono text-xs text-gray-600">
+    <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+  </div>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+    <p>
+      Shows the events <%= user == current_user ? "you're" : "this volunteer is" %> assigned to. To add it to
+      Google Calendar, use "From URL" with the link above. Keep this link private.
+    </p>
+    <%= button_to "Reset link", user_calendar_token_path(user), method: :patch, class: "cursor-pointer text-red-600 hover:underline",
+          form: { data: { turbo_confirm: "Reset the calendar link? Existing subscriptions will stop updating." } } %>
+  </div>
+</section>

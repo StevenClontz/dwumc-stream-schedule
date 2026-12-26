@@ -1,24 +1,23 @@
-node_modules
+# Bundler
+/.bundle
 
-# Output
-.output
-.vercel
-.netlify
-.wrangler
-.cloudflare
-/.svelte-kit
-/build
+# Environment files and secrets
+/.env*
+!/.env.example
+/config/*.key
+
+# Logs, temporary files and local databases
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+
+# Compiled assets
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
 
 # OS
 .DS_Store
-Thumbs.db
-
-# Env
-.env
-.env.*
-!.env.example
-!.env.test
-
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*

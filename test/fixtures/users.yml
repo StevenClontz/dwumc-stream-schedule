@@ -1,0 +1,23 @@
+admin:
+  name: Ada Admin
+  email: ada@example.com
+  admin: true
+  calendar_token: adminToken
+  encrypted_password: <%= Devise::Encryptor.digest(User, "correct horse") %>
+
+alex:
+  name: Alex Rivera
+  email: alex@example.com
+  phone: 555-0101
+  notes: Prefers mornings
+  calendar_token: alexToken
+  encrypted_password: <%= Devise::Encryptor.digest(User, "correct horse") %>
+
+jordan:
+  name: Jordan Lee
+  email: jordan@example.com
+  calendar_token: jordanToken
+
+sam:
+  name: Sam Patel
+  calendar_token: samToken

@@ -1,0 +1,9 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="mb-6 text-2xl font-semibold">Reset your password</h1>
+  <%= form_with model: resource, scope: resource_name, url: user_password_path, method: :post, class: "card space-y-4 p-4" do |form| %>
+    <%= render "shared/errors", record: resource %>
+    <label class="field">Email <%= form.email_field :email, required: true, autofocus: true, autocomplete: "email" %></label>
+    <%= form.submit "Email me a link", class: "btn btn-primary w-full" %>
+  <% end %>
+  <p class="mt-4 text-sm"><%= link_to "Back to sign in", new_user_session_path, class: "link" %></p>
+</div>

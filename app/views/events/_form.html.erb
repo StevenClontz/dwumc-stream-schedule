@@ -1,0 +1,37 @@
+<%# locals: (event:) %>
+<%= form_with model: event, class: "card max-w-md space-y-4 p-4",
+      data: { controller: "event-form", action: "input->event-form#refresh", event_form_max_value: Event::MAX_OCCURRENCES } do |form| %>
+  <%= render "shared/errors", record: event %>
+
+  <label class="field">Title <%= form.text_field :title, required: true %></label>
+
+  <label class="flex items-center gap-2 text-sm">
+    <%= form.check_box :all_day, class: "rounded border-gray-300", data: { event_form_target: "allDay" } %> All day
+  </label>
+
+  <div class="flex gap-4">
+    <label class="field flex-1">Date
+      <%= form.date_field :start_date, required: true, data: { event_form_target: "date" } %>
+    </label>
+    <label class="field flex-1" data-event-form-target="timeField">Time
+      <%= form.time_field :start_time, value: event.start_time, data: { event_form_target: "time" } %>
+    </label>
+  </div>
+
+  <% if event.new_record? %>
+    <label class="flex items-center gap-2 text-sm">
+      <%= form.check_box :repeat_weekly, class: "rounded border-gray-300", data: { event_form_target: "repeat" } %> Repeat weekly
+    </label>
+    <div data-event-form-target="untilField">
+      <label class="field">Until <%= form.date_field :repeat_until, data: { event_form_target: "until" } %></label>
+      <p class="mt-1 text-xs text-gray-500" data-event-form-target="preview" aria-live="polite"></p>
+    </div>
+  <% end %>
+
+  <label class="field">Notes <%= form.text_area :notes, rows: 3 %></label>
+
+  <div class="flex gap-3">
+    <%= form.submit event.new_record? ? "Add event" : "Save", class: "btn btn-primary" %>
+    <%= link_to "Cancel", event.new_record? ? events_path : event, class: "btn" %>
+  </div>
+<% end %>

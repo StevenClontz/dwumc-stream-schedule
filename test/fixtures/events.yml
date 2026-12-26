@@ -1,0 +1,12 @@
+worship:
+  title: Sunday Worship
+  starts_at: <%= 10.days.from_now.change(hour: 10, min: 30).utc.to_fs(:db) %>
+
+cleanup:
+  title: Cleanup Day
+  starts_at: <%= 12.days.from_now.beginning_of_day.utc.to_fs(:db) %>
+  all_day: true
+
+last_week:
+  title: Last Week
+  starts_at: <%= 7.days.ago.change(hour: 10).utc.to_fs(:db) %>

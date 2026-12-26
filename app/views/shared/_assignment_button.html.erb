@@ -1,0 +1,10 @@
+<%# locals: (entry:) %>
+<% if can? :manage, Assignment %>
+  <% if entry.assigned? %>
+    <%= button_to "Assigned ✓", user_event_assignment_path(entry.user, entry.event), method: :delete, class: "btn btn-primary btn-small" %>
+  <% else %>
+    <%= button_to "Assign", user_event_assignment_path(entry.user, entry.event), class: "btn btn-small" %>
+  <% end %>
+<% elsif entry.assigned? %>
+  <span class="rounded-md bg-indigo-600 px-3 py-1 text-xs text-white">Assigned ✓</span>
+<% end %>

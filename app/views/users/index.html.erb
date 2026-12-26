@@ -1,0 +1,24 @@
+<% managing = can? :create, User %>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Volunteers</h1>
+  <%= link_to "New volunteer", new_user_path, class: "btn btn-primary" if managing %>
+</div>
+
+<ul class="card divide-y divide-gray-200">
+  <% @users.each do |user| %>
+    <li class="flex items-baseline justify-between gap-4 px-4 py-3">
+      <div class="flex flex-wrap items-baseline gap-x-3 text-sm">
+        <span class="text-base font-medium"><%= link_to_if can?(:show, user), user.name, user, class: "hover:underline" %></span>
+        <% if user.admin? %><span class="badge badge-admin">Admin</span><% end %>
+        <% if managing && user.account_status != :active %>
+          <span class="badge"><%= user.account_status == :invited ? "Invited" : "No sign-in" %></span>
+        <% end %>
+        <%= render "shared/contact", user: user %>
+      </div>
+      <% if managing %>
+        <span class="text-sm whitespace-nowrap text-gray-500"><%= pluralize user.assignments.size, "assignment" %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
