@@ -1,6 +1,7 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
+require "mail/network/delivery_methods/test_mailer" # with_failing_email patches it, and Mail loads it lazily
 
 module ActiveSupport
   class TestCase
