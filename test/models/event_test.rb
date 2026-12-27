@@ -68,6 +68,23 @@ class EventTest < ActiveSupport::TestCase
     end
   end
 
+  test "soon runs from today through the same day two months later" do
+    travel_to Time.zone.local(2027, 1, 6, 12, 0) do
+      yesterday, today, last_soon, first_later = %w[2027-01-05 2027-01-06 2027-03-06 2027-03-07].map do |date|
+        Event.create!(title: date, start_date: date, start_time: date == "2027-03-06" ? "23:30" : "00:00")
+      end
+      created = Event.where(id: [ yesterday, today, last_soon, first_later ])
+      assert_equal [ today, last_soon ], created.soon.chronological
+      assert_equal [ first_later ], created.later
+      assert_equal [ yesterday ], created.past
+    end
+  end
+
+  test "time label" do
+    assert_equal "10:30 AM", events(:worship).time_label
+    assert_equal "All day", events(:cleanup).time_label
+  end
+
   test "weekly repeats keep the local time across daylight saving" do
     event = Event.new(title: "Worship", notes: "Bring cables", start_date: "2027-03-07", start_time: "10:30",
                       repeat_weekly: true, repeat_until: "2027-03-21")

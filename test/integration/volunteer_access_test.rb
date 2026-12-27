@@ -42,6 +42,30 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", user_event_assignment_path(@alex, @event), count: 0
   end
 
+  test "a volunteer's events are grouped by month and date, with past and distant ones collapsed" do
+    distant = Event.create!(title: "Distant", start_date: 3.months.from_now.to_date, all_day: true)
+    sign_in @alex
+    get user_path(@alex)
+
+    assert_select "#upcoming_events" do
+      assert_select "th", @event.starts_at.strftime("%B %Y")
+      assert_select "th", @event.starts_at.strftime("%a, %b %-d")
+      assert_select "td", /Sunday Worship\s+10:30 AM/
+      assert_select "td", text: /Last Week|Distant/, count: 0
+    end
+    assert_select "details[open]", count: 0
+    assert_select "details#past_events td", /Last Week/
+    assert_select "details#later_events td", /Distant/
+
+    Event.where(id: [ distant, events(:last_week) ]).destroy_all
+    get user_path(@alex)
+    assert_select "details", count: 0
+
+    Event.destroy_all
+    get user_path(@alex)
+    assert_select "#upcoming_events", /No events in the next two months/
+  end
+
   test "a volunteer sees names and contact details on both lists, without admin controls" do
     @event.update!(notes: "Door code 1234")
     Assignment.create!(user: @alex, event: @event)

@@ -23,9 +23,14 @@ class Event < ApplicationRecord
   validate :repeat_until_makes_sense, if: :repeat_weekly
 
   scope :upcoming, -> { where(starts_at: Time.current.beginning_of_day..) }
+  scope :soon, -> { upcoming.where(starts_at: ..soon_cutoff) }
+  scope :later, -> { where.not(starts_at: ..soon_cutoff) }
   scope :past, -> { where(starts_at: ...Time.current.beginning_of_day) }
   scope :chronological, -> { order(:starts_at, all_day: :desc, id: :asc) }
   scope :reverse_chronological, -> { order(starts_at: :desc, all_day: :asc, id: :desc) }
+
+  # The last moment that counts as soon.
+  def self.soon_cutoff = 2.months.from_now.end_of_day
 
   # start_date and start_time are how forms edit starts_at.
   def start_date
@@ -50,8 +55,10 @@ class Event < ApplicationRecord
 
   def starts_label
     day = starts_at.strftime("%a, %b %-d, %Y")
-    all_day? ? day : "#{day}, #{starts_at.strftime("%-l:%M %p")}"
+    all_day? ? day : "#{day}, #{time_label}"
   end
+
+  def time_label = all_day? ? "All day" : starts_at.strftime("%-l:%M %p")
 
   # Saves this event and, if repeat_weekly is set, a separate event for each following week
   # through repeat_until. Returns false, saving nothing, when invalid.

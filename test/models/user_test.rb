@@ -83,11 +83,11 @@ class UserTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordInvalid) { User.create_admin!(email: "nameless@example.com") }
   end
 
-  test "schedule lists upcoming events with answers and assignments" do
+  test "schedule lists the given events with answers and assignments" do
     Availability.record(user: users(:alex), event: events(:worship), status: "maybe")
     Assignment.create!(user: users(:alex), event: events(:cleanup))
 
-    schedule = users(:alex).schedule
+    schedule = users(:alex).schedule(Event.upcoming.chronological)
     assert_equal [ events(:worship), events(:cleanup) ], schedule.map(&:event)
     assert_equal [ "maybe", nil ], schedule.map(&:status)
     assert_equal [ false, true ], schedule.map(&:assigned?)

@@ -1,6 +1,6 @@
 <%# locals: (user:) %>
-<section class="card mb-6 flex flex-wrap items-start gap-3 p-4 text-sm">
-  <div class="mr-auto space-y-1 text-gray-600">
+<section class="card flex flex-wrap content-start items-start gap-3 p-4 text-sm">
+  <div class="mr-auto space-y-1 text-gray-600 lg:w-full">
     <p><%= [ user.email, user.phone ].compact.join(" · ") %></p>
     <p>Sign-in: <%= account_status_text(user) %></p>
     <% if user.notes %><%= simple_format h(user.notes) %><% end %>

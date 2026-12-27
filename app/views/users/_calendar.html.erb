@@ -1,6 +1,6 @@
 <%# locals: (user:) %>
 <% feed_url = calendar_url(user.calendar_token) %>
-<section class="card mb-6 p-4" data-controller="clipboard">
+<section class="card p-4" data-controller="clipboard">
   <div class="flex flex-wrap items-center gap-3">
     <h2 class="mr-auto font-medium">Calendar</h2>
     <%= link_to "Subscribe", feed_url.sub(/\Ahttps?:/, "webcal:"), class: "btn btn-primary" %>

@@ -1,0 +1,34 @@
+<%# locals: (entries:) %>
+<table class="stacked-table w-full text-sm">
+  <thead class="text-left text-xs text-gray-500 uppercase">
+    <tr>
+      <th class="px-4 py-2">Event</th>
+      <th class="px-4 py-2">Available?</th>
+      <th class="px-4 py-2 text-right">Assignment</th>
+    </tr>
+  </thead>
+  <% entries.group_by { |entry| entry.event.starts_at.beginning_of_month }.each do |month, month_entries| %>
+    <tbody>
+      <tr class="bg-gray-100 text-left">
+        <th colspan="3" scope="rowgroup" class="px-4 py-2 font-semibold"><%= month.strftime("%B %Y") %></th>
+      </tr>
+    </tbody>
+    <% month_entries.group_by { |entry| entry.event.starts_at.to_date }.each do |date, date_entries| %>
+      <tbody class="border-t border-gray-200">
+        <tr class="text-left">
+          <th colspan="3" scope="rowgroup" class="px-4 pt-3 pb-1 font-medium text-gray-600"><%= date.strftime("%a, %b %-d") %></th>
+        </tr>
+        <% date_entries.each do |entry| %>
+          <tr id="<%= dom_id(entry.event) %>" class="<%= "bg-indigo-50/50" if entry.assigned? %>">
+            <td class="px-4 py-2">
+              <%= link_to_if can?(:show, entry.event), entry.event.title, entry.event, class: "font-medium hover:underline" %>
+              <div class="text-xs text-gray-500"><%= entry.event.time_label %></div>
+            </td>
+            <td class="px-4 py-2"><%= render "shared/availability_picker", entry: entry %></td>
+            <td class="px-4 py-2 text-right"><%= render "shared/assignment_button", entry: entry %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    <% end %>
+  <% end %>
+</table>

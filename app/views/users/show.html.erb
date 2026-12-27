@@ -4,34 +4,35 @@
   <% if @user.admin? %><span class="badge badge-admin">Admin</span><% end %>
 </h1>
 
-<%= render "admin_panel", user: @user if can? :update, @user %>
-<%= render "calendar", user: @user %>
+<%# Side by side on wide screens. A card on its own takes the full width. %>
+<div class="mb-6 grid grid-cols-1 gap-6 lg:auto-cols-fr lg:grid-flow-col">
+  <%= render "admin_panel", user: @user if can? :update, @user %>
+  <%= render "calendar", user: @user %>
+</div>
 
-<section class="card overflow-x-auto">
+<% past = @user.schedule(Event.past.reverse_chronological) %>
+<% soon = @user.schedule(Event.soon.chronological) %>
+<% later = @user.schedule(Event.later.chronological) %>
+
+<% if past.any? %>
+  <details id="past_events" class="card mb-6 overflow-x-auto">
+    <summary class="cursor-pointer px-4 py-3 font-medium">Past events (<%= past.size %>)</summary>
+    <%= render "schedule", entries: past %>
+  </details>
+<% end %>
+
+<section id="upcoming_events" class="card overflow-x-auto">
   <h2 class="border-b border-gray-200 px-4 py-3 font-medium">Upcoming events</h2>
-  <table class="w-full text-sm">
-    <thead class="text-left text-xs text-gray-500 uppercase">
-      <tr>
-        <th class="px-4 py-2">Event</th>
-        <th class="px-4 py-2">Available?</th>
-        <th class="px-4 py-2 text-right">Assignment</th>
-      </tr>
-    </thead>
-    <tbody class="divide-y divide-gray-100">
-      <% schedule = @user.schedule %>
-      <% schedule.each do |entry| %>
-        <tr id="<%= dom_id(entry.event) %>" class="<%= "bg-indigo-50/50" if entry.assigned? %>">
-          <td class="px-4 py-2">
-            <%= link_to_if can?(:show, entry.event), entry.event.title, entry.event, class: "font-medium hover:underline" %>
-            <div class="text-xs text-gray-500"><%= entry.event.starts_label %></div>
-          </td>
-          <td class="px-4 py-2"><%= render "shared/availability_picker", entry: entry %></td>
-          <td class="px-4 py-2 text-right"><%= render "shared/assignment_button", entry: entry %></td>
-        </tr>
-      <% end %>
-      <% if schedule.empty? %>
-        <tr><td colspan="3" class="px-4 py-6 text-center text-gray-500">No upcoming events.</td></tr>
-      <% end %>
-    </tbody>
-  </table>
+  <% if soon.any? %>
+    <%= render "schedule", entries: soon %>
+  <% else %>
+    <p class="px-4 py-6 text-center text-sm text-gray-500">No events in the next two months.</p>
+  <% end %>
 </section>
+
+<% if later.any? %>
+  <details id="later_events" class="card mt-6 overflow-x-auto">
+    <summary class="cursor-pointer px-4 py-3 font-medium">More than two months away (<%= later.size %>)</summary>
+    <%= render "schedule", entries: later %>
+  </details>
+<% end %>

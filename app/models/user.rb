@@ -76,9 +76,9 @@ class User < ApplicationRecord
     raise
   end
 
-  # Upcoming events, each with this user's availability and assignment.
-  def schedule
-    events = Event.upcoming.chronological.to_a
+  # The given events, in order, each with this user's availability and assignment.
+  def schedule(events)
+    events = events.to_a
     answers = availabilities.where(event: events).index_by(&:event_id)
     assigned = assignments.where(event: events).index_by(&:event_id)
 

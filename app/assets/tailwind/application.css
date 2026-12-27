@@ -15,6 +15,35 @@
     @apply w-full rounded-md border-gray-300 text-sm text-gray-900;
   }
 
+  /* On phones, each row puts its first cell on one line and the controls below it. */
+  .stacked-table {
+    @apply max-sm:block;
+
+    thead {
+      @apply max-sm:hidden;
+    }
+
+    tbody, th {
+      @apply max-sm:block;
+    }
+
+    tr {
+      @apply max-sm:flex max-sm:flex-wrap max-sm:items-center;
+    }
+
+    th, td:first-child {
+      @apply max-sm:w-full;
+    }
+
+    td:not(:first-child) {
+      @apply max-sm:pt-0!;
+    }
+
+    td:last-child {
+      @apply max-sm:ml-auto max-sm:pl-0!;
+    }
+  }
+
   .btn {
     @apply inline-block cursor-pointer rounded-md px-3 py-2 text-center text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50;
   }
