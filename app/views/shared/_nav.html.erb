@@ -5,7 +5,7 @@
     <% if user_signed_in? %>
       <%= nav_link_to "Scheduler", scheduler_path if can? :manage, Assignment %>
       <%= nav_link_to "Volunteers", users_path, active: request.path.start_with?(users_path) && !current_page?(user_path(current_user)) %>
-      <%= nav_link_to "My schedule", user_path(current_user), active: current_page?(user_path(current_user)) if current_user.volunteer? %>
+      <%= nav_link_to "My schedule", myschedule_path, active: current_page?(user_path(current_user)) if current_user.volunteer? %>
       <span class="ml-auto text-sm text-gray-500">
         <%= current_user.name %>
         <% if current_user.admin? %><span class="badge badge-admin">Admin</span><% end %>

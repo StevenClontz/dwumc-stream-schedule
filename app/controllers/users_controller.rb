@@ -33,7 +33,7 @@ class UsersController < ApplicationController
 
   def destroy
     @user.destroy!
-    redirect_to users_path, notice: "Volunteer deleted.", status: :see_other
+    redirect_to users_path, notice: "User deleted.", status: :see_other
   end
 
   private

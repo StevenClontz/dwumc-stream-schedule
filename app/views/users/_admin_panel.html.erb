@@ -19,6 +19,6 @@
   <% end %>
   <% if can? :destroy, user %>
     <%= button_to "Delete", user, method: :delete, class: "btn btn-danger",
-          form: { data: { turbo_confirm: "Delete this volunteer and their availability and assignments?" } } %>
+          form: { data: { turbo_confirm: "Delete this user and their availability and assignments?" } } %>
   <% end %>
 </section>

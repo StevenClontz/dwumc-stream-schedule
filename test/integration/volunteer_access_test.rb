@@ -101,6 +101,17 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     assert_select "li", /Jordan Lee/
   end
 
+  test "myschedule goes to your own schedule, signing in first if needed" do
+    get "/myschedule"
+    assert_redirected_to new_user_session_path
+    post user_session_path, params: { user: { email: "alex@example.com", password: "correct horse" } }
+    assert_redirected_to "/myschedule"
+    follow_redirect!
+    assert_redirected_to user_path(@alex)
+    follow_redirect!
+    assert_select "nav a[href='/myschedule'][aria-current=page]", "My schedule"
+  end
+
   test "a volunteer can't open other pages" do
     sign_in @alex
     [ user_path(@jordan), new_user_path, edit_user_path(@alex), event_path(@event), new_event_path, scheduler_path ].each do |path|

@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   devise_for :users, controllers: { sessions: "users/sessions", passwords: "users/passwords" }
 
   root "home#show"
+  get "myschedule", to: "home#my_schedule"
 
   resource :account, only: [ :edit, :update ]
 
