@@ -65,6 +65,17 @@ class UserTest < ActiveSupport::TestCase
     assert_match "6 hours", reset.text_part.body.to_s
   end
 
+  test "the invitation only mentions serving to volunteers" do
+    bodies = [ true, false ].map do |volunteer|
+      users(:jordan).update!(volunteer: volunteer)
+      users(:jordan).send_invitation
+      mail = ActionMailer::Base.deliveries.last
+      [ mail.text_part.body.to_s, mail.html_part.body.to_s ]
+    end
+    bodies.first.each { |body| assert_match "as a volunteer", body }
+    bodies.last.each { |body| assert_no_match(/volunteer|serving|assignments/, body) }
+  end
+
   test "a failed invitation doesn't count as invited" do
     with_failing_email do
       assert_raises(Postmark::Error) { users(:jordan).send_invitation }

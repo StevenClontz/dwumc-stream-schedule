@@ -87,6 +87,20 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "someone who isn't a volunteer starts at the events list and is hidden from volunteers" do
+    @alex.update!(volunteer: false)
+    sign_in @alex
+    get root_path
+    assert_redirected_to events_path
+    get user_path(@alex)
+    assert_select "#not_volunteer", /You're not a volunteer/
+
+    sign_in @jordan
+    get users_path
+    assert_select "li", text: /Alex Rivera/, count: 0
+    assert_select "li", /Jordan Lee/
+  end
+
   test "a volunteer can't open other pages" do
     sign_in @alex
     [ user_path(@jordan), new_user_path, edit_user_path(@alex), event_path(@event), new_event_path, scheduler_path ].each do |path|

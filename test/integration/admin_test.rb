@@ -134,6 +134,27 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_not pat.reload.admin?
   end
 
+  test "an admin who isn't a volunteer can still manage, but can't be scheduled" do
+    Assignment.create!(user: @admin, event: @event)
+    patch user_path(@admin), params: { user: { volunteer: "0" } }
+    assert_not @admin.reload.volunteer?
+
+    get user_path(@admin)
+    assert_response :success
+    assert_select "#not_volunteer li", /Sunday Worship/
+    assert_select "#upcoming_events", count: 0
+    assert_select "nav a", text: "My schedule", count: 0
+    get users_path
+    assert_select "li", /Ada Admin.*Not a volunteer/m
+    get event_path(@event)
+    assert_select "tr", /Ada Admin\s+Not a volunteer\s+Assigned/
+
+    delete user_event_assignment_path(@admin, @event)
+    post user_event_assignment_path(@admin, @event)
+    assert_response :unprocessable_content
+    assert_empty @admin.assignments
+  end
+
   test "an admin can't delete or demote themselves" do
     delete user_path(@admin)
     delete user_admin_access_path(@admin)

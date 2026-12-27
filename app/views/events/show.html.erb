@@ -31,7 +31,7 @@
       <% roster.each do |entry| %>
         <tr id="<%= dom_id(entry.user) %>" class="<%= "bg-indigo-50/50" if entry.assigned? %>">
           <td class="px-4 py-2"><%= link_to entry.user.name, entry.user, class: "hover:underline" %></td>
-          <td class="px-4 py-2"><%= render "shared/availability_picker", entry: entry %></td>
+          <td class="px-4 py-2"><% if entry.user.volunteer? %><%= render "shared/availability_picker", entry: entry %><% else %><span class="badge">Not a volunteer</span><% end %></td>
           <td class="px-4 py-2 text-right"><%= render "shared/assignment_button", entry: entry %></td>
         </tr>
       <% end %>

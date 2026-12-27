@@ -1,4 +1,5 @@
-# A volunteer, and optionally someone who can sign in. Admins are users with the admin flag.
+# A person, who may be able to sign in. Volunteers can be scheduled, and admins manage
+# everything. Someone can be either, both or neither.
 class User < ApplicationRecord
   INVITATION_LIFETIME = 7.days
 
@@ -16,6 +17,7 @@ class User < ApplicationRecord
 
   validates :name, presence: true
 
+  scope :volunteers, -> { where(volunteer: true) }
   scope :alphabetical, -> { order(arel_table[:name].lower, :id) }
 
   # Creates an admin, or promotes the existing user with this email.

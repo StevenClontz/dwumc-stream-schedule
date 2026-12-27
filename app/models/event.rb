@@ -75,12 +75,13 @@ class Event < ApplicationRecord
     true
   end
 
-  # The given users, each with their availability and assignment for this event.
+  # The volunteers among the given users, each with their availability and assignment for this
+  # event. Anyone assigned before they stopped volunteering is still included.
   def roster(users = User.all)
     answers = availabilities.index_by(&:user_id)
     assigned = assignments.index_by(&:user_id)
 
-    users.map { |user|
+    users.select { |user| user.volunteer? || assigned.key?(user.id) }.map { |user|
       ScheduleEntry.new(user: user, event: self, availability: answers[user.id], assignment: assigned[user.id])
     }.sort_by(&:sort_key)
   end

@@ -1,0 +1,14 @@
+<%# locals: (user:) %>
+<%# Turning volunteering off keeps existing assignments, so point out any still to come. %>
+<% events = user.assigned_events.upcoming.chronological.to_a %>
+<section id="not_volunteer" class="card p-4 text-sm text-gray-600">
+  <p><%= user == current_user ? "You're" : "#{user.name} is" %> not a volunteer, so can't be assigned to events.</p>
+  <% if events.any? %>
+    <p class="mt-3 text-amber-700">Still assigned to:</p>
+    <ul class="mt-1 space-y-1">
+      <% events.each do |event| %>
+        <li><%= link_to_if can?(:show, event), event.title, event, class: "link" %> · <%= event.starts_label %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

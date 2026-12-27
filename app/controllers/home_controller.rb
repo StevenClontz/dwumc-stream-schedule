@@ -5,7 +5,7 @@ class HomeController < ApplicationController
 
   def show
     flash.keep
-    volunteer = user_signed_in? && !current_user.admin?
+    volunteer = user_signed_in? && current_user.volunteer? && !current_user.admin?
     redirect_to(volunteer ? user_path(current_user) : events_path)
   end
 end

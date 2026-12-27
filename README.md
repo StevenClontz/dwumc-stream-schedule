@@ -5,6 +5,7 @@ A small app for scheduling livestream volunteers. Built with Ruby on Rails 8.1, 
 - **Anyone** can see the events list, with assigned volunteers shown as first name and last initial. No sign-in is needed.
 - **Volunteers** sign in to mark when they're available (_yes_, _maybe_ or _no_), see their assignments and subscribe to a personal calendar feed. They also see every volunteer's full name, email and phone number. Notes are only for admins.
 - **Admins** also manage events, volunteers, assignments and other admins. The **Scheduler** shows a month of events with everyone's availability, for assigning people in one place.
+- **Not everyone has to be a volunteer.** Uncheck **Volunteer** when editing someone, such as an admin who doesn't serve. They can still sign in, but can't be scheduled and are only listed for admins. Assignments they already have are kept.
 - **Accounts are by invitation.** An admin adds a volunteer and clicks **Send invitation**, which emails a link to set a password. Volunteers without an email address can still be scheduled, but can't sign in.
 
 ## Development
@@ -33,7 +34,7 @@ Before pushing, run `bin/ci`. It runs the tests, RuboCop and security checks.
 
 | Model | Purpose |
 | --- | --- |
-| `User` | A volunteer or admin, and their sign-in details |
+| `User` | A person, whether they are a volunteer or admin, and their sign-in details |
 | `Event` | A title, a start and notes. Timed or all-day; no end is stored |
 | `Availability` | A user's answer for an event. No record means no answer yet |
 | `Assignment` | A user is serving at an event |

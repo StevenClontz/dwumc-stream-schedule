@@ -2,37 +2,13 @@
 <h1 class="mt-2 mb-6 flex items-center gap-2 text-2xl font-semibold">
   <%= @user.name %>
   <% if @user.admin? %><span class="badge badge-admin">Admin</span><% end %>
+  <% unless @user.volunteer? %><span class="badge">Not a volunteer</span><% end %>
 </h1>
 
 <%# Side by side on wide screens. A card on its own takes the full width. %>
 <div class="mb-6 grid grid-cols-1 gap-6 lg:auto-cols-fr lg:grid-flow-col">
   <%= render "admin_panel", user: @user if can? :update, @user %>
-  <%= render "calendar", user: @user %>
+  <%= render "calendar", user: @user if @user.volunteer? %>
 </div>
 
-<% past = @user.schedule(Event.past.reverse_chronological) %>
-<% soon = @user.schedule(Event.soon.chronological) %>
-<% later = @user.schedule(Event.later.chronological) %>
-
-<% if past.any? %>
-  <details id="past_events" class="card mb-6 overflow-x-auto">
-    <summary class="cursor-pointer px-4 py-3 font-medium">Past events (<%= past.size %>)</summary>
-    <%= render "schedule", entries: past %>
-  </details>
-<% end %>
-
-<section id="upcoming_events" class="card overflow-x-auto">
-  <h2 class="border-b border-gray-200 px-4 py-3 font-medium">Upcoming events</h2>
-  <% if soon.any? %>
-    <%= render "schedule", entries: soon %>
-  <% else %>
-    <p class="px-4 py-6 text-center text-sm text-gray-500">No events in the next two months.</p>
-  <% end %>
-</section>
-
-<% if later.any? %>
-  <details id="later_events" class="card mt-6 overflow-x-auto">
-    <summary class="cursor-pointer px-4 py-3 font-medium">More than two months away (<%= later.size %>)</summary>
-    <%= render "schedule", entries: later %>
-  </details>
-<% end %>
+<%= render @user.volunteer? ? "events" : "not_volunteer", user: @user %>

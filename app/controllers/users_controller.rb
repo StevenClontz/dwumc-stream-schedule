@@ -3,6 +3,7 @@ class UsersController < ApplicationController
 
   def index
     @users = User.alphabetical.includes(:assignments)
+    @users = @users.volunteers unless can? :manage, User
   end
 
   def show
@@ -13,7 +14,7 @@ class UsersController < ApplicationController
 
   def create
     if @user.save
-      redirect_to @user, notice: "Volunteer added."
+      redirect_to @user, notice: "User added."
     else
       render :new, status: :unprocessable_content
     end
@@ -24,7 +25,7 @@ class UsersController < ApplicationController
 
   def update
     if @user.update(user_params)
-      redirect_to @user, notice: "Volunteer saved."
+      redirect_to @user, notice: "User saved."
     else
       render :edit, status: :unprocessable_content
     end
@@ -39,6 +40,6 @@ class UsersController < ApplicationController
 
   # The admin flag is deliberately not here: see AdminAccessesController.
   def user_params
-    params.expect(user: [ :name, :email, :phone, :notes ])
+    params.expect(user: [ :name, :email, :phone, :notes, :volunteer ])
   end
 end

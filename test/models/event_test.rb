@@ -129,6 +129,13 @@ class EventTest < ActiveSupport::TestCase
     assert_difference("Event.count", 208) { assert event.save_with_repeats }
   end
 
+  test "roster leaves out non-volunteers unless they are already assigned" do
+    Assignment.create!(user: users(:alex), event: events(:worship))
+    [ users(:admin), users(:alex) ].each { |user| user.update!(volunteer: false) }
+    assert_equal [ users(:alex), users(:jordan), users(:sam) ], events(:worship).roster.map(&:user)
+    assert_equal [ users(:jordan), users(:sam) ], events(:cleanup).roster.map(&:user)
+  end
+
   test "roster puts assigned people first, then the most available" do
     event = events(:worship)
     pat = User.create!(name: "Pat Doe")

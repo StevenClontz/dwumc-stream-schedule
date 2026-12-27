@@ -6,8 +6,14 @@
   <label class="field">Phone <%= form.telephone_field :phone %></label>
   <p class="text-xs text-gray-500">Other volunteers can see the email and phone number when they're signed in.</p>
   <label class="field">Notes (only admins see these) <%= form.text_area :notes, rows: 3 %></label>
+  <div>
+    <label class="flex items-center gap-2 text-sm">
+      <%= form.check_box :volunteer, class: "rounded border-gray-300" %> Volunteer
+    </label>
+    <p class="mt-1 text-xs text-gray-500">Only volunteers can be assigned to events. Unchecking this keeps any existing assignments.</p>
+  </div>
   <div class="flex gap-3">
-    <%= form.submit user.new_record? ? "Add volunteer" : "Save", class: "btn btn-primary" %>
+    <%= form.submit user.new_record? ? "Add user" : "Save", class: "btn btn-primary" %>
     <%= link_to "Cancel", user.new_record? ? users_path : user, class: "btn" %>
   </div>
 <% end %>

@@ -1,5 +1,5 @@
 <p>Hi <%= @user.first_name %>,</p>
-<p>You've been added as a livestream volunteer.</p>
+<p>You've been added <%= "as a volunteer " if @user.volunteer? %>to the livestream schedule.</p>
 <p><%= link_to "Set your password", edit_user_password_url(reset_password_token: @token) %></p>
-<p>The link works once and expires on <%= @user.password_link_expires_at.strftime("%A, %B %-d") %>. After that, <%= link_to "sign in", new_user_session_url %> with this email address (<%= @user.email %>) to mark when you're available and see your assignments.</p>
-<p>Thanks for serving!</p>
+<p>The link works once and expires on <%= @user.password_link_expires_at.strftime("%A, %B %-d") %>. After that, <%= link_to "sign in", new_user_session_url %> with this email address (<%= @user.email %>)<%= " to mark when you're available and see your assignments" if @user.volunteer? %>.</p>
+<% if @user.volunteer? %><p>Thanks for serving!</p><% end %>
