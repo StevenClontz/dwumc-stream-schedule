@@ -64,6 +64,58 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_empty @event.assigned_users.reload
   end
 
+  test "the scheduler shows a month of events with people grouped by availability" do
+    study = Event.create!(title: "Study", start_date: "2031-02-05", start_time: "18:30")
+    Event.create!(title: "March study", start_date: "2031-03-05", start_time: "18:30")
+    Availability.record(user: @alex, event: study, status: "no")
+    Availability.record(user: users(:jordan), event: study, status: "yes")
+    Assignment.create!(user: @alex, event: study)
+
+    get scheduler_path(month: "2031-02")
+    assert_select "h1", "February 2031"
+    assert_select "h2", "Wed, Feb 5"
+    assert_select "article", count: 1
+    assert_select "article dt", count: 3
+    assert_select "article dt:contains('Assigned') + dd", "Alex Rivera ×"
+    assert_select "article dt:contains('Yes') + dd", "+ Jordan Lee"
+    assert_select "article dt:contains('No answer') + dd", /Ada Admin.*Sam Patel/m
+    assert_select "a[href=?]", scheduler_path(month: "2031-01")
+    assert_select "a[href=?]", scheduler_path(month: "2031-03")
+  end
+
+  test "assigning from the scheduler returns to the same month" do
+    month = scheduler_url(month: "2031-02")
+    post user_event_assignment_path(@alex, @event), headers: { "Referer" => month }
+    assert_redirected_to month
+    delete user_event_assignment_path(@alex, @event), headers: { "Referer" => month }
+    assert_redirected_to month
+  end
+
+  test "the scheduler falls back to this month" do
+    [ nil, "", "2031-13", "junk", "2031-02-05", { "a" => "b" } ].each do |month|
+      get scheduler_path(month: month)
+      assert_select "h1", Date.current.strftime("%B %Y")
+    end
+  end
+
+  test "the scheduler's query count doesn't depend on the number of events" do
+    add_event = ->(day) {
+      event = Event.create!(title: "Study", start_date: Date.new(2031, 2, day), all_day: true)
+      Availability.record(user: @alex, event: event, status: "yes")
+      Assignment.create!(user: @alex, event: event)
+    }
+    count_queries = -> {
+      count = 0
+      ActiveSupport::Notifications.subscribed(->(*) { count += 1 }, "sql.active_record") { get scheduler_path(month: "2031-02") }
+      count
+    }
+    add_event.(1)
+    count_queries.call
+    before = count_queries.call
+    (2..6).each(&add_event)
+    assert_equal before, count_queries.call
+  end
+
   test "sets a volunteer's availability and rejects an unknown status" do
     patch user_event_availability_path(@alex, @event), params: { status: "yes" }
     assert_equal "yes", @alex.availabilities.sole.status

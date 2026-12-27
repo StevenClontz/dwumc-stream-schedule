@@ -26,6 +26,7 @@ class Event < ApplicationRecord
   scope :soon, -> { upcoming.where(starts_at: ..soon_cutoff) }
   scope :later, -> { where.not(starts_at: ..soon_cutoff) }
   scope :past, -> { where(starts_at: ...Time.current.beginning_of_day) }
+  scope :in_month, ->(date) { where(starts_at: date.in_time_zone.all_month) }
   scope :chronological, -> { order(:starts_at, all_day: :desc, id: :asc) }
   scope :reverse_chronological, -> { order(starts_at: :desc, all_day: :asc, id: :desc) }
 
@@ -74,12 +75,12 @@ class Event < ApplicationRecord
     true
   end
 
-  # Every user, with their availability and assignment for this event.
-  def roster
+  # The given users, each with their availability and assignment for this event.
+  def roster(users = User.all)
     answers = availabilities.index_by(&:user_id)
     assigned = assignments.index_by(&:user_id)
 
-    User.all.map { |user|
+    users.map { |user|
       ScheduleEntry.new(user: user, event: self, availability: answers[user.id], assignment: assigned[user.id])
     }.sort_by(&:sort_key)
   end

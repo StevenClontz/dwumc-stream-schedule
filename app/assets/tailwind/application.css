@@ -60,6 +60,10 @@
     @apply px-3 py-1 text-xs;
   }
 
+  .chip {
+    @apply cursor-pointer rounded-md px-2 py-1 text-xs ring-1 ring-inset hover:brightness-95;
+  }
+
   .badge {
     @apply rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600;
   }

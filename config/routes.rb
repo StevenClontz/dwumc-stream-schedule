@@ -9,6 +9,8 @@ Rails.application.routes.draw do
 
   resources :events
 
+  get "scheduler", to: "schedulers#show"
+
   resources :users, path: "volunteers" do
     resource :invitation, only: :create
     resource :admin_access, only: [ :create, :destroy ]

@@ -15,6 +15,9 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     assert_redirected_to events_path
     follow_redirect!
     assert_select "li", /Sunday Worship.*Alex R\./m
+    assert_select "h2", @event.starts_at.strftime("%B %Y")
+    assert_select "h3", @event.starts_at.strftime("%a, %b %-d")
+    assert_select "a[href=?]", scheduler_path, count: 0
     [ "Rivera", "alex@example.com", "555-0101", "Prefers mornings", "Door code" ].each { |text| assert_no_match text, response.body }
     assert_select "a[href=?]", new_event_path, count: 0
     assert_select "a[href=?]", event_path(@event), count: 0
@@ -24,7 +27,7 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
   end
 
   test "signed-out visitors are sent to sign in for everything else" do
-    [ event_path(@event), new_event_path, edit_event_path(@event), users_path, user_path(@alex), edit_account_path ].each do |path|
+    [ event_path(@event), new_event_path, edit_event_path(@event), users_path, user_path(@alex), edit_account_path, scheduler_path ].each do |path|
       get path
       assert_redirected_to new_user_session_path
     end
@@ -78,7 +81,7 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", "mailto:alex@example.com"
       assert_select "a[href=?]", "tel:555-0101"
       [ "Prefers mornings", "Door code", "No sign-in" ].each { |text| assert_no_match text, response.body }
-      [ new_event_path, event_path(@event), new_user_path, user_path(@alex) ].each do |link|
+      [ new_event_path, event_path(@event), new_user_path, user_path(@alex), scheduler_path ].each do |link|
         assert_select "a[href=?]", link, count: 0
       end
     end
@@ -86,7 +89,7 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
 
   test "a volunteer can't open other pages" do
     sign_in @alex
-    [ user_path(@jordan), new_user_path, edit_user_path(@alex), event_path(@event), new_event_path ].each do |path|
+    [ user_path(@jordan), new_user_path, edit_user_path(@alex), event_path(@event), new_event_path, scheduler_path ].each do |path|
       get path
       assert_redirected_to root_path, path
     end

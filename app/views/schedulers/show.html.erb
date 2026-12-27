@@ -1,0 +1,23 @@
+<div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+  <h1 class="mr-auto text-2xl font-semibold"><%= @month.strftime("%B %Y") %></h1>
+  <% unless @month == Date.current.beginning_of_month %>
+    <%= link_to "This month", scheduler_path, class: "link text-sm" %>
+  <% end %>
+  <nav class="flex gap-2" aria-label="Month">
+    <% previous_month, next_month = @month.prev_month, @month.next_month %>
+    <%= link_to "← #{previous_month.strftime("%B")}", scheduler_path(month: previous_month.strftime("%Y-%m")), class: "btn" %>
+    <%= link_to "#{next_month.strftime("%B")} →", scheduler_path(month: next_month.strftime("%Y-%m")), class: "btn" %>
+  </nav>
+</div>
+
+<% @events.group_by { |event| event.starts_at.to_date }.each do |date, events| %>
+  <section class="mb-6">
+    <h2 class="mb-2 font-medium text-gray-600"><%= date.strftime("%a, %b %-d") %></h2>
+    <div class="space-y-3">
+      <%= render partial: "event", collection: events, locals: { users: @users } %>
+    </div>
+  </section>
+<% end %>
+<% if @events.empty? %>
+  <p class="card px-4 py-6 text-center text-sm text-gray-500">No events this month.</p>
+<% end %>

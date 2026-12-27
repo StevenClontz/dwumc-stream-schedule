@@ -80,6 +80,16 @@ class EventTest < ActiveSupport::TestCase
     end
   end
 
+  test "in_month uses local month boundaries" do
+    first, last, before, after = [ [ 2027, 1, 1 ], [ 2027, 1, 31, 23, 59 ], [ 2026, 12, 31, 23, 59 ], [ 2027, 2, 1 ] ].map do |parts|
+      Event.create!(title: "Edge", starts_at: Time.zone.local(*parts))
+    end
+    in_january = Event.where(title: "Edge").in_month(Date.new(2027, 1, 1)).chronological
+    assert_equal [ first, last ], in_january
+    assert_not_includes in_january, before
+    assert_not_includes in_january, after
+  end
+
   test "time label" do
     assert_equal "10:30 AM", events(:worship).time_label
     assert_equal "All day", events(:cleanup).time_label
