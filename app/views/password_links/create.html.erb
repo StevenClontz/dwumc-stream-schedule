@@ -1,0 +1,17 @@
+<%= link_to "← #{@user.name}", user_path(@user), class: "link text-sm" %>
+<h1 class="mt-2 mb-6 text-2xl font-semibold">Password link for <%= @user.name %></h1>
+
+<section class="card space-y-3 p-4 text-sm text-gray-600" data-controller="clipboard">
+  <p>Copy this link now. It won't be shown again.</p>
+  <div class="flex gap-2">
+    <input readonly value="<%= @url %>" aria-label="Password link"
+      data-clipboard-target="source" data-action="focus->clipboard#select"
+      class="min-w-0 flex-1 rounded-md border-gray-300 bg-gray-50 font-mono text-xs text-gray-600">
+    <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy">Copy</button>
+  </div>
+  <p>
+    It works once and expires <%= @user.password_link_expires_at.strftime("%A, %B %-d at %-l:%M %p") %>.
+    Any earlier link, including an emailed one, no longer works.
+  </p>
+  <p>Send it only to <%= @user.name %>. Anyone who has it can set their password and sign in as them.</p>
+</section>

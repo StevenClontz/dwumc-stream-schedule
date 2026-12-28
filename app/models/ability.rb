@@ -10,7 +10,8 @@ class Ability
     if user.admin?
       can :manage, :all
       # Admins can't lock themselves out, so there is always at least one.
-      cannot [ :destroy, :change_admin_access ], User, id: user.id
+      # They change their own password from their account, which asks for the current one.
+      cannot [ :destroy, :change_admin_access, :create_password_link ], User, id: user.id
     else
       can :index, User
       can [ :show, :reset_calendar_token ], User, id: user.id

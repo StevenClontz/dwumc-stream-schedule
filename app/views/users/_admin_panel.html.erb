@@ -8,6 +8,10 @@
   <% if (label = password_link_label(user)) && !(user == current_user && user.password_set?) %>
     <%= button_to label, user_invitation_path(user), class: "btn" %>
   <% end %>
+  <% if user.email? && can?(:create_password_link, user) %>
+    <%# Turbo only accepts redirects from forms, and this shows a page. %>
+    <%= button_to "Create password link", user_password_link_path(user), class: "btn", form: { data: { turbo: false } } %>
+  <% end %>
   <%= link_to "Edit", edit_user_path(user), class: "btn" %>
   <% if can? :change_admin_access, user %>
     <% if user.admin? %>

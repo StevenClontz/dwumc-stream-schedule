@@ -166,6 +166,43 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_equal "Add an email address first.", flash[:alert]
   end
 
+  test "creates a password link to pass on, for a new or active user" do
+    [ users(:jordan), @alex ].each do |user|
+      sign_in @admin
+      get user_path(user)
+      assert_select "form[action=?][data-turbo=false]", user_password_link_path(user)
+
+      replaced, link = nil
+      assert_no_emails { replaced, link = Array.new(2) { create_password_link(user) } }
+      assert_equal "no-store", response.headers["Cache-Control"]
+      sign_out :user
+
+      set_password(replaced, "a new password")
+      assert_response :unprocessable_content
+      get link
+      assert_response :success
+      set_password(link, "a new password")
+      assert user.reload.valid_password?("a new password")
+      sign_out :user
+    end
+  end
+
+  test "a password link needs an email address" do
+    get user_path(users(:sam))
+    assert_select "form[action=?]", user_password_link_path(users(:sam)), count: 0
+    post user_password_link_path(users(:sam))
+    assert_equal "Add an email address first.", flash[:alert]
+    assert_nil users(:sam).reload.reset_password_token
+  end
+
+  test "an admin can't create a password link for themselves" do
+    get user_path(@admin)
+    assert_select "form[action=?]", user_password_link_path(@admin), count: 0
+    post user_password_link_path(@admin)
+    assert_redirected_to root_path
+    assert_nil @admin.reload.reset_password_token
+  end
+
   test "reports an email failure" do
     with_failing_email { post user_invitation_path(users(:jordan)) }
     assert_match "couldn't be sent", flash[:alert]
@@ -173,4 +210,17 @@ class AdminTest < ActionDispatch::IntegrationTest
   end
 
   include ActionMailer::TestHelper
+
+  private
+
+  def create_password_link(user)
+    post user_password_link_path(user)
+    assert_response :success
+    css_select("input[aria-label='Password link']").sole["value"]
+  end
+
+  def set_password(link, password)
+    token = Rack::Utils.parse_query(URI(link).query)["reset_password_token"]
+    put user_password_path, params: { user: { reset_password_token: token, password: password, password_confirmation: password } }
+  end
 end

@@ -14,6 +14,7 @@ Rails.application.routes.draw do
 
   resources :users, path: "volunteers" do
     resource :invitation, only: :create
+    resource :password_link, only: :create
     resource :admin_access, only: [ :create, :destroy ]
     resource :calendar_token, only: :update
 

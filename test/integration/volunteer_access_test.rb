@@ -120,6 +120,18 @@ class VolunteerAccessTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "only admins can create password links" do
+    post user_password_link_path(@jordan)
+    assert_redirected_to new_user_session_path
+
+    sign_in @alex
+    [ @jordan, @alex ].each do |user|
+      post user_password_link_path(user)
+      assert_redirected_to root_path
+      assert_nil user.reload.reset_password_token
+    end
+  end
+
   test "a volunteer can't change anything but their own availability" do
     sign_in @alex
     assert_no_difference [ "User.count", "Event.count", "Assignment.count", "Availability.count" ] do
